@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/static/img2.png">
+  <title>Expression Analysis · Emotion-Based Music Player</title>
+  <link rel="stylesheet" href="{{ url_for('emotion_ui.static', filename='analyze.css') }}">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <h1>Emotion-Based Music Player</h1>
+    <nav><span class="here">Expression Analysis</span><a href="/">Original home</a></nav>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <main class="grid">
+    <!-- Image input (UC-N1, UC-N10) -->
+    <section class="card input-card" aria-labelledby="h-input">
+      <h2 id="h-input">Image Input</h2>
+      <div class="preview" id="preview">
+        <video id="video" autoplay playsinline muted hidden></video>
+        <img id="photo" alt="Uploaded image" hidden>
+        <canvas id="overlay"></canvas>
+        <div class="placeholder" id="placeholder">
+          <svg viewBox="0 0 64 48" width="64" height="48" aria-hidden="true"><rect x="4" y="10" width="56" height="34" rx="4" fill="#94a3b8"/><rect x="22" y="4" width="20" height="8" rx="2" fill="#94a3b8"/><circle cx="32" cy="27" r="10" fill="#e8eef7"/></svg>
+          <span>Upload an image or start the webcam</span>
+        </div>
+      </div>
+      <div class="row2">
+        <label class="btn blue" for="file">Upload Image<input type="file" id="file" accept="image/*" hidden></label>
+        <button class="btn teal" id="btn-webcam">Use Webcam</button>
+      </div>
+      <button class="btn purple wide" id="btn-analyze" disabled>Analyze Expression</button>
+      <label class="consent"><input type="checkbox" id="consent"> Keep my corrections as training labels (no images are stored)</label>
+      <p class="hint">Camera access is optional and requires your permission. Frames stay in memory.</p>
+    </section>
+
+    <!-- Analysis (UC-N1, UC-N3) -->
+    <section class="card analysis-card" aria-labelledby="h-analysis">
+      <h2 id="h-analysis">Expression Analysis</h2>
+      <div class="tiles">
+        <div class="tile cat"><span class="lbl">Predicted category</span><strong id="pred">—</strong><small id="pred-raw"></small></div>
+        <div class="tile conf"><span class="lbl">Confidence</span><strong id="conf">—</strong><small id="conf-note"></small></div>
+        <button class="tile btn orange" id="btn-recommend">Recommend Music</button>
+      </div>
+      <div id="notsure" class="notsure" hidden>
+        <strong>Not sure.</strong> <span id="notsure-text"></span>
+        <div class="choices" id="notsure-choices"></div>
+      </div>
+      <h3>Seven-class confidence scores</h3>
+      <div class="bars" id="bars"></div>
+      <p class="meta" id="meta"></p>
+    </section>
+
+    <!-- Recommendation (UC-N4, UC-N6, UC-N7, UC-N10) -->
+    <section class="card music-card" aria-labelledby="h-music">
+      <h2 id="h-music">Music Recommendation</h2>
+      <div class="music">
+        <div class="art" id="art"><span>Album<br>Artwork</span></div>
+        <div class="song">
+          <h3 id="song-title">No song yet</h3>
+          <p id="song-artist">Analyze an expression or pick a category, then press Recommend Music.</p>
+          <p id="song-cat"></p>
+          <p class="why" id="song-why"></p>
+          <div class="progress"><div id="progress-bar"></div></div>
+        </div>
+        <div class="controls">
+          <div class="row3">
+            <button class="btn grey" id="btn-prev">Previous</button>
+            <button class="btn blue" id="btn-play">Play / Pause</button>
+            <button class="btn grey" id="btn-next">Next</button>
+          </div>
+          <button class="btn purple" id="btn-other">Select Another Category</button>
+          <div class="useful">
+            <span>Was this recommendation useful?</span>
+            <button class="btn green small" id="btn-yes">Yes</button>
+            <button class="btn red small" id="btn-no">No</button>
+          </div>
+          <button class="btn slate" id="btn-clear">Clear Image Data</button>
+        </div>
+      </div>
+      <audio id="audio" preload="auto"></audio>
+
+      <div id="picker" class="picker" hidden>
+        <p>Choose the category that fits, then refine it if you like.</p>
+        <div class="choices" id="core-choices">
+          {% for c in categories %}<button class="chip" data-cat="{{ c }}">{{ c|capitalize }}</button>{% endfor %}
+        </div>
+        <div class="choices" id="ref-choices"></div>
+      </div>
+    </section>
+
+    <!-- Mood mode + history (UC-N8, UC-N9) -->
+    <section class="card mood-card" aria-labelledby="h-mood">
+      <h2 id="h-mood">Mood Mode and History</h2>
+      <div class="mode">
+        <div class="seg" role="group" aria-label="Mood mode">
+          <button id="mode-static" class="on">Static</button><button id="mode-dynamic">Dynamic</button>
+        </div>
+        <p id="mode-text">Static: music stays matched to the confirmed mood.</p>
+      </div>
+      <div class="history" id="history"><span class="empty">No readings yet.</span></div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+  window.EBMP = { refinements: {{ refinements|tojson }}, modelLoaded: {{ 'true' if model_loaded else 'false' }} };
+</script>
+<script src="{{ url_for('emotion_ui.static', filename='analyze.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Phase 4 UI. Works in the TensorFlow 2.8 environment (.venv-keras28) or in a
+# newer TensorFlow with tf-keras installed (the .h5 model needs Keras 2).
+flask>=2.0
+# OpenCV 5 moved CascadeClassifier (Haar face detector) out of opencv-python,
+# so stay on 4.x (used by app.py too).
+opencv-python>=4.5,<5
+numpy
+tensorflow>=2.8
+tf-keras
+# librosa           # only to rebuild emotion_ui/song_catalog.json

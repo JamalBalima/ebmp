@@ -1,0 +1,15 @@
+{
+  "model_file": "final_model.h5",
+  "architecture": "MobileNet v1 (ImageNet weights, frozen) + dense head, 7-way softmax",
+  "input": {"size": [224, 224], "channels": "grey replicated to 3 channels", "scale": "1/255", "resize": "INTER_LINEAR"},
+  "labels": ["angry", "disgust", "fear", "happy", "neutral", "sad", "surprise"],
+  "labels_note": "Alphabetical order used by flow_from_directory in Emotion_Detection.ipynb. app.py swapped sad and neutral. The service refuses a model whose output size does not match this list.",
+  "temperature": 1.0,
+  "temperature_note": "1.0 = uncalibrated. Fit T on a held-out validation set (temperature scaling) and store it here.",
+  "not_sure_threshold": 0.55,
+  "face_detector": {"type": "yunet", "model": "emotion_ui/models/face_detection_yunet_2023mar.onnx", "score_threshold": 0.7, "fallback": "haar"},
+  "scan": {"max_frames": 10, "timeout_s": 2.0},
+  "monitoring": {"drift_min_readings": 10, "drift_correction_rate": 0.4, "latency_window": 50},
+  "validation_accuracy": 0.515,
+  "training_data": "Kaggle FER-2013 style 48x48 grey faces (research/education use only)"
+}
