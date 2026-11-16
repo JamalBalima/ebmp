@@ -44,8 +44,9 @@ Activate the virtual environment
 ```.venv\Scripts\Activate```
 
 Install the requirements
-```python.exe -m pip install --upgrade pip
-pip install -r requirements-ui.txt```
+
+```python.exe -m pip install --upgrade pip```
+```pip install -r requirements-ui.txt```
 
 To run the original UI
 ```python run_ui.py```
