@@ -27,7 +27,7 @@
         }
         return d;
       })
-      .catch(function () { toast("Cannot reach the server. Is run_ui.py running?"); return { status: "error" }; });
+      .catch(function () { toast("Cannot reach the server. Is the Flask application running?"); return { status: "error" }; });
   }
   function setAnalyzeEnabled() { $("btn-analyze").disabled = busy || emotionDisabled || !(stream || uploaded); }
   function disableEmotion() {
@@ -37,25 +37,28 @@
   }
 
   // ---------- image input ----------
+  $("btn-upload").onclick = function () { $("file").click(); };
   $("btn-webcam").onclick = function () {
     if (stream) { stopWebcam(); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { heartbeat("unavailable"); toast("This browser cannot use a webcam. Upload an image instead."); return; }
     navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } }).then(function (s) {
       stream = s; video.srcObject = s; video.hidden = false; photo.hidden = true; uploaded = null;
-      $("placeholder").hidden = true; $("btn-webcam").textContent = "Stop Webcam"; clearOverlay(); setAnalyzeEnabled(); heartbeat("on");
+      $("placeholder").hidden = true; $("btn-webcam").textContent = "Stop Webcam"; $("btn-webcam").setAttribute("aria-pressed", "true"); $("input-status").textContent = "Camera active."; clearOverlay(); setAnalyzeEnabled(); heartbeat("on");
     }).catch(function () { heartbeat("denied"); toast("Camera permission was denied or no camera was found. You can upload an image instead."); });
   };
   function stopWebcam() {
     if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
     if (stream) heartbeat("off");
-    stream = null; video.hidden = true; $("btn-webcam").textContent = "Use Webcam";
+    stream = null; video.srcObject = null; video.hidden = true; $("btn-webcam").setAttribute("aria-pressed", "false"); $("input-status").textContent = uploaded ? "Image ready." : "No image or camera selected."; $("btn-webcam").textContent = "Use Webcam";
     if (!uploaded) $("placeholder").hidden = false;
     clearOverlay(); setAnalyzeEnabled();
   }
   $("file").onchange = function (e) {
     var f = e.target.files[0]; if (!f) return;
     var r = new FileReader();
-    r.onload = function () { stopWebcam(); uploaded = r.result; photo.src = uploaded; photo.hidden = false; $("placeholder").hidden = true; clearOverlay(); setAnalyzeEnabled(); };
+    r.onload = function () { stopWebcam(); uploaded = r.result; photo.src = uploaded; $("input-status").textContent = "Image ready."; photo.hidden = false; $("placeholder").hidden = true; clearOverlay(); setAnalyzeEnabled(); };
+    if (!f.type.startsWith("image/")) { toast("Choose an image file."); e.target.value = ""; return; }
+    r.onerror = function () { toast("Unable to read the image."); };
     r.readAsDataURL(f); e.target.value = "";
   };
   function grabFrame() {
@@ -133,8 +136,8 @@
 
   // ---------- categories, correction, refinement ----------
   function chip(label, fn) { var c = document.createElement("button"); c.className = "chip"; c.textContent = cap(label); c.onclick = fn; return c; }
-  function openPicker() { $("picker").hidden = false; $("picker").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
-  $("btn-other").onclick = function () { var p = $("picker"); p.hidden = !p.hidden; };
+  function openPicker() { $("picker").hidden = false; $("btn-other").setAttribute("aria-expanded", "true"); $("picker").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+  $("btn-other").onclick = function () { var p = $("picker"); p.hidden = !p.hidden; $("btn-other").setAttribute("aria-expanded", String(!p.hidden)); };
   Array.prototype.forEach.call(document.querySelectorAll("#core-choices .chip"), function (b) {
     b.onclick = function () {
       var cat = b.getAttribute("data-cat");
@@ -147,7 +150,7 @@
   function correct(cat, ref) {
     api("/api/correct", { category: cat, refinement: ref }).then(function (d) {
       if (d.status !== "ok") return;
-      $("notsure").hidden = true; $("picker").hidden = true;
+      $("notsure").hidden = true; $("picker").hidden = true; $("btn-other").setAttribute("aria-expanded", "false");
       $("pred").textContent = cap(ref || cat); $("pred").style.color = "var(--" + cat + ")";
       $("pred-raw").textContent = "set by you" + (ref ? " (" + cat + ")" : "");
       $("conf").textContent = "—"; $("conf-note").textContent = d.stored_label ? "saved as a label" : "not stored";
@@ -197,7 +200,7 @@
   $("btn-clear").onclick = function () {
     api("/api/clear", {}).then(function (d) {
       if (d.status !== "ok") return;
-      uploaded = null; photo.hidden = true; photo.removeAttribute("src"); if (!stream) $("placeholder").hidden = false;
+      uploaded = null; $("input-status").textContent = stream ? "Camera active." : "No image or camera selected."; $("conf").parentNode.classList.remove("low"); photo.hidden = true; photo.removeAttribute("src"); if (!stream) $("placeholder").hidden = false;
       lastResult = null; clearOverlay(); renderBars(null); $("pred").textContent = "—"; $("pred-raw").textContent = "";
       $("conf").textContent = "—"; $("conf-note").textContent = ""; $("notsure").hidden = true; $("meta").textContent = "";
       setAnalyzeEnabled();
@@ -207,7 +210,7 @@
 
   // ---------- mood mode and history ----------
   function setMode(m) {
-    mode = m; $("mode-static").classList.toggle("on", m === "static"); $("mode-dynamic").classList.toggle("on", m === "dynamic");
+    mode = m; $("mode-static").setAttribute("aria-pressed", String(m === "static")); $("mode-dynamic").setAttribute("aria-pressed", String(m === "dynamic")); $("mode-static").classList.toggle("on", m === "static"); $("mode-dynamic").classList.toggle("on", m === "dynamic");
     $("mode-text").textContent = m === "static" ? "Static: music stays matched to the confirmed mood."
       : "Dynamic: rescans every 30 s and at the end of each song while the webcam is on; the music changes only after 3 agreeing scans.";
     clearInterval(dynamicTimer);
