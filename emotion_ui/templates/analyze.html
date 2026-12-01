@@ -8,42 +8,44 @@
   <link rel="stylesheet" href="{{ url_for('emotion_ui.static', filename='analyze.css') }}">
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
 <div class="app">
   <header class="topbar">
-    <h1>Emotion-Based Music Player</h1>
-    <nav><span class="here">Expression Analysis</span><a href="/">Original home</a></nav>
+    <div><p class="eyebrow">EXPRESSION LAB · MUSIC EXPERIENCE</p><h1>Emotion-Based Music Player</h1><p class="subtitle">Explore facial expressions and discover music that matches your selected mood.</p></div>
+    <nav aria-label="Main navigation"><span class="here" aria-current="page">Expression Analysis</span><a href="/">Original home</a></nav>
   </header>
 
-  <div id="banner" class="banner" hidden></div>
+  <div id="banner" class="banner" role="alert" hidden></div>
 
-  <main class="grid">
+  <main class="grid" id="main-content">
     <!-- Image input (UC-N1, UC-N10) -->
     <section class="card input-card" aria-labelledby="h-input">
       <h2 id="h-input">Image Input</h2>
       <div class="preview" id="preview">
         <video id="video" autoplay playsinline muted hidden></video>
         <img id="photo" alt="Uploaded image" hidden>
-        <canvas id="overlay"></canvas>
+        <canvas id="overlay" aria-hidden="true"></canvas>
         <div class="placeholder" id="placeholder">
           <svg viewBox="0 0 64 48" width="64" height="48" aria-hidden="true"><rect x="4" y="10" width="56" height="34" rx="4" fill="#94a3b8"/><rect x="22" y="4" width="20" height="8" rx="2" fill="#94a3b8"/><circle cx="32" cy="27" r="10" fill="#e8eef7"/></svg>
           <span>Upload an image or start the webcam</span>
         </div>
       </div>
       <div class="row2">
-        <label class="btn blue" for="file">Upload Image<input type="file" id="file" accept="image/*" hidden></label>
-        <button class="btn teal" id="btn-webcam">Use Webcam</button>
+        <button class="btn blue" id="btn-upload" type="button">Upload Image</button><input type="file" id="file" accept="image/*" hidden>
+        <button class="btn teal" id="btn-webcam" aria-pressed="false">Use Webcam</button>
       </div>
+      <p id="input-status" class="input-status" role="status">No image or camera selected.</p>
       <button class="btn purple wide" id="btn-analyze" disabled>Analyze Expression</button>
       <label class="consent"><input type="checkbox" id="consent"> Keep my corrections as training labels (no images are stored)</label>
-      <p class="hint">Camera access is optional and requires your permission. Frames stay in memory.</p>
+      <p class="hint">Camera access is optional. Frames stay in memory. The model estimates visible expressions, not your actual feelings.</p>
     </section>
 
     <!-- Analysis (UC-N1, UC-N3) -->
     <section class="card analysis-card" aria-labelledby="h-analysis">
       <h2 id="h-analysis">Expression Analysis</h2>
       <div class="tiles">
-        <div class="tile cat"><span class="lbl">Predicted category</span><strong id="pred">—</strong><small id="pred-raw"></small></div>
-        <div class="tile conf"><span class="lbl">Confidence</span><strong id="conf">—</strong><small id="conf-note"></small></div>
+        <div class="tile cat"><span class="lbl">Predicted category</span><strong id="pred" aria-live="polite">—</strong><small id="pred-raw"></small></div>
+        <div class="tile conf"><span class="lbl">Confidence</span><strong id="conf" aria-live="polite">—</strong><small id="conf-note"></small></div>
         <button class="tile btn orange" id="btn-recommend">Recommend Music</button>
       </div>
       <div id="notsure" class="notsure" hidden>
@@ -51,7 +53,7 @@
         <div class="choices" id="notsure-choices"></div>
       </div>
       <h3>Seven-class confidence scores</h3>
-      <div class="bars" id="bars"></div>
+      <div class="bars" id="bars" aria-label="Confidence scores by expression"></div>
       <p class="meta" id="meta"></p>
     </section>
 
@@ -61,7 +63,7 @@
       <div class="music">
         <div class="art" id="art"><span>Album<br>Artwork</span></div>
         <div class="song">
-          <h3 id="song-title">No song yet</h3>
+          <h3 id="song-title" aria-live="polite">No song yet</h3>
           <p id="song-artist">Analyze an expression or pick a category, then press Recommend Music.</p>
           <p id="song-cat"></p>
           <p class="why" id="song-why"></p>
@@ -73,7 +75,7 @@
             <button class="btn blue" id="btn-play">Play / Pause</button>
             <button class="btn grey" id="btn-next">Next</button>
           </div>
-          <button class="btn purple" id="btn-other">Select Another Category</button>
+          <button class="btn purple" id="btn-other" aria-controls="picker" aria-expanded="false">Select Another Category</button>
           <div class="useful">
             <span>Was this recommendation useful?</span>
             <button class="btn green small" id="btn-yes">Yes</button>
@@ -98,7 +100,7 @@
       <h2 id="h-mood">Mood Mode and History</h2>
       <div class="mode">
         <div class="seg" role="group" aria-label="Mood mode">
-          <button id="mode-static" class="on">Static</button><button id="mode-dynamic">Dynamic</button>
+          <button id="mode-static" class="on" aria-pressed="true">Static</button><button id="mode-dynamic" aria-pressed="false">Dynamic</button>
         </div>
         <p id="mode-text">Static: music stays matched to the confirmed mood.</p>
       </div>
